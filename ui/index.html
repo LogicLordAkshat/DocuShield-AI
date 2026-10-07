@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuShield AI | Advanced Document Forensics & Forgery Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-900: #0a0f1e;
+            --ink-800: #131b2e;
+            --ink-700: #1c2844;
+            --surface: rgba(255, 255, 255, 0.92);
+            --surface-solid: #ffffff;
+            --surface-soft: #f4f7fc;
+            --surface-glass: rgba(255, 255, 255, 0.6);
+            --stroke: rgba(200, 215, 240, 0.5);
+            --stroke-light: rgba(200, 215, 240, 0.3);
+            --text: #1a2642;
+            --muted: #64748b;
+            --brand: #3b6cf6;
+            --brand-light: #6b93ff;
+            --brand-soft: #eef3ff;
+            --accent: #7c5cfc;
+            --ok: #10b981;
+            --ok-soft: #d1fae5;
+            --warn: #f59e0b;
+            --warn-soft: #fef3c7;
+            --bad: #ef4444;
+            --bad-soft: #fee2e2;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow: 0 10px 40px rgba(15, 23, 42, 0.08), 0 0 1px rgba(15, 23, 42, 0.1);
+            --shadow-lg: 0 25px 60px rgba(15, 23, 42, 0.12), 0 0 1px rgba(15, 23, 42, 0.1);
+            --shadow-glow: 0 0 40px rgba(59, 108, 246, 0.15);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background: #0a1628;
+            background-image:
+                radial-gradient(ellipse 1400px 600px at 0% 30%, rgba(59, 108, 246, 0.15) 0%, transparent 70%),
+                radial-gradient(ellipse 1000px 500px at 100% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 65%),
+                radial-gradient(ellipse 800px 400px at 50% 80%, rgba(124, 92, 252, 0.08) 0%, transparent 70%);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .topbar {
+            background: rgba(10, 15, 30, 0.88);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            color: #f4f8ff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .topbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-badge-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .brand span {
+            font-size: 19px;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .brand-accent {
+            background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #34d399;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pulse-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .topbar-title {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .topbar-badge {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 6px;
+            padding: 2px 8px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .topbar-company {
+            margin-left: auto;
+            font-size: 12px;
+            color: rgba(255,255,255,0.35);
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        .topbar-company span {
+            color: #a78bfa;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .site-footer {
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 32px 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+        .site-footer a {
+            color: var(--brand-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition);
+        }
+        .site-footer a:hover { color: #93b4ff; }
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .footer-brand {
+            font-weight: 800;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+        .footer-note {
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .btn-ghost {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ecf3ff;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .shell {
+            max-width: 1280px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 4px;
+            width: fit-content;
+            margin: 0 auto 28px;
+            background: var(--ink-900);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 5px;
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .mode-pill {
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 28px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: -0.01em;
+        }
+
+        .mode-pill.active {
+            background: var(--brand);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(59, 108, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .mode-pill:not(.active):hover {
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+            grid-template-columns: minmax(340px, 480px) 1fr;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--stroke);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: card-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-head {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .head-upload {
+            background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+        }
+
+        .head-results {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #475569;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .file-row {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 12px;
+            border: 1.5px dashed var(--stroke);
+            border-radius: 12px;
+            padding: 10px 14px;
+            background: var(--surface-soft);
+            transition: all var(--transition);
+        }
+
+        .file-row:hover {
+            border-color: var(--brand);
+            background: #f8faff;
+        }
+
+        .file-name {
+            color: #64748b;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tiny-help {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        select {
+            width: 100%;
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 11px 13px;
+            background: var(--surface-solid);
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color var(--transition), box-shadow var(--transition);
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(59, 108, 246, 0.1);
+        }
+
+        .checks {
+            display: grid;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #4f6079;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #376fdb;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(59, 108, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        .analyze-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+            opacity: 0;
+            transition: opacity 250ms;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(59, 108, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .analyze-btn:hover::before {
+            opacity: 1;
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .preview {
+            margin-top: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 14px;
+            min-height: 200px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            transition: all var(--transition);
+        }
+
+        .preview img, .preview canvas {
+            max-width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .preview-empty {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .preview-multi {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            justify-content: center;
+        }
+
+        .preview-multi img {
+            max-width: 120px;
+            max-height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .preview-pdf-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 12px;
+            padding: 8px 18px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.03em;
+        }
+
+        .status-ok {
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .status-warn {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .status-bad {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .result-intro {
+            text-align: center;
+            margin: 12px 0 14px;
+            color: #5b6c86;
+            font-weight: 600;
+        }
+
+        .metric {
+            margin: 12px 0;
+        }
+
+        .metric-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            color: #3f506b;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .bar {
+            height: 14px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .meta-box {
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 12px;
+            background: var(--surface-soft);
+        }
+
+        .meta-title {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-value {
+            font-size: 14px;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .detector-title {
+            margin-top: 16px;
+            margin-bottom: 8px;
+            font-weight: 800;
+            color: #334662;
+        }
+
+        .detector-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .detector-row {
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            background: var(--surface-solid);
+            padding: 12px 14px;
+            transition: all var(--transition);
+        }
+
+        .detector-row:hover {
+            border-color: rgba(59, 108, 246, 0.2);
+        }
+
+        .detector-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .detector-score {
+            font-weight: 800;
+        }
+
+        .detector-conf {
+            font-weight: 600;
+            color: #71839f;
+            font-size: 12px;
+        }
+
+        .reasoning {
+            margin-top: 14px;
+            border: 1px solid #dbe5f6;
+            border-left: 4px solid #4a7be3;
+            border-radius: 10px;
+            padding: 10px;
+            color: #4b5f7f;
+            background: #f3f7ff;
+            font-size: 14px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 12px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f0f4ff, #f5f3ff);
+            border: 1px solid rgba(59, 108, 246, 0.15);
+            border-radius: 12px;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2.5px solid #e2e8f0;
+            border-top-color: var(--brand);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes card-in {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 108, 246, 0.15); }
+            50% { box-shadow: 0 0 40px rgba(59, 108, 246, 0.3); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .stagger {
+            animation: card-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .stagger:nth-child(2) {
+            animation-delay: 100ms;
+        }
+
+        /* ── User-friendly result sections ───────────────────── */
+        .verdict-banner {
+            border-radius: 18px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .verdict-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.5;
+            background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.8), transparent 70%);
+            pointer-events: none;
+        }
+        .verdict-banner.ok   { background: linear-gradient(135deg,#ecfdf5,#d1fae5); border: 1.5px solid rgba(16,185,129,0.3); box-shadow: 0 8px 24px rgba(16,185,129,0.1); }
+        .verdict-banner.warn { background: linear-gradient(135deg,#fffbeb,#fef3c7); border: 1.5px solid rgba(245,158,11,0.3); box-shadow: 0 8px 24px rgba(245,158,11,0.1); }
+        .verdict-banner.bad  { background: linear-gradient(135deg,#fef2f2,#fee2e2); border: 1.5px solid rgba(239,68,68,0.3); box-shadow: 0 8px 24px rgba(239,68,68,0.1); }
+        .verdict-icon  { font-size: 36px; margin-bottom: 6px; position: relative; }
+        .verdict-title { font-size: 22px; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 6px; position: relative; }
+        .verdict-sub   { font-size: 13px; font-weight: 500; color: #64748b; position: relative; line-height: 1.5; }
+        .verdict-banner.ok   .verdict-title { color: #047857; }
+        .verdict-banner.warn .verdict-title { color: #92400e; }
+        .verdict-banner.bad  .verdict-title { color: #b91c1c; }
+
+        .risk-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+        }
+        .risk-bar-wrap {
+            flex: 1;
+            height: 10px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+        }
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 900ms cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        .divider { border: none; border-top: 1px solid var(--stroke-light); margin: 16px 0; }
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .shap-list { display: grid; gap: 12px; }
+        .shap-item {
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: var(--surface-solid);
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+        .shap-item:hover { border-color: rgba(59, 108, 246, 0.3); background: #f8faff; transform: translateY(-1px); box-shadow: var(--shadow); }
+        .shap-row1 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+        .shap-name { font-weight: 700; font-size: 14px; color: #1e293b; }
+        .shap-pct  { font-size: 13px; font-weight: 800; color: var(--brand); white-space: nowrap; }
+        .shap-bar-wrap {
+            height: 8px;
+            border-radius: 999px;
+            background: #e6ecf8;
+            overflow: hidden;
+            margin-bottom: 7px;
+        }
+        .shap-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand), var(--brand-light));
+            transition: width 800ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .shap-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
+
+        .drivers-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .driver-card {
+            border: 1px solid var(--stroke);
+            border-radius: 16px;
+            padding: 16px;
+            background: var(--surface-solid);
+            box-shadow: var(--shadow-sm);
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .driver-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .driver-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .driver-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2f66d8, #4b86f3);
+            flex-shrink: 0;
+        }
+
+        .driver-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: #23395b;
+            line-height: 1.3;
+        }
+
+        .driver-meta {
+            margin: 8px 0 6px;
+            font-size: 12px;
+            color: #4f6788;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .driver-desc {
+            font-size: 12px;
+            color: #647a99;
+            line-height: 1.45;
+        }
+
+        .driver-impact-wrap {
+            margin: 8px 0 6px;
+        }
+
+        .driver-impact-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #557296;
+            margin-bottom: 5px;
+        }
+
+        .driver-impact-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: #e9eef8;
+            overflow: hidden;
+        }
+
+        .driver-impact-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 550ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        .driver-impact-note {
+            font-size: 11px;
+            color: #6f86a4;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .accordion-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 12px 0 4px;
+        }
+        .accordion-toggle:hover .accordion-label { color: var(--brand); }
+        .accordion-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            text-transform: uppercase;
+            transition: color var(--transition);
+        }
+        .accordion-arrow { font-size: 14px; color: #94a3b8; transition: transform 200ms; }
+        .accordion-arrow.open { transform: rotate(180deg); }
+        .accordion-body { margin-top: 10px; }
+
+        .sig-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .sig-item:last-child { border-bottom: none; }
+        .sig-name { flex: 1; font-weight: 700; color: #1e293b; font-size: 13px; }
+        .sig-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .sig-val  { font-weight: 800; font-size: 13px; }
+        .sig-desc { font-size: 11px; color: #64748b; }
+
+        .meta-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+        .meta-chip {
+            padding: 6px 14px;
+            border: 1px solid var(--stroke);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            background: var(--surface-solid);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hero {
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            color: #e9f2ff;
+            padding: 48px 0 36px;
+            margin-bottom: 28px;
+            box-shadow: none;
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-right: calc(50% - 50vw);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 32px;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--brand-light);
+            border: 1px solid rgba(107, 147, 255, 0.25);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+            background: rgba(59, 108, 246, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            color: #fff;
+            max-width: 680px;
+            font-weight: 900;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #6b93ff, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            margin: 16px 0 20px;
+            color: #94a3b8;
+            font-size: 18px;
+            line-height: 1.55;
+            max-width: 600px;
+            font-weight: 400;
+        }
+
+        .hero-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 14px;
+            margin-bottom: 20px;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .hero-feature i {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            display: inline-grid;
+            place-items: center;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            font-style: normal;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .hero-support {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-support b {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .hero-chips {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #94a3b8;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.03);
+            transition: all var(--transition);
+            backdrop-filter: blur(6px);
+        }
+
+        .hero-chip .chip-icon {
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .hero-chip:hover {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.3);
+            color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .hero-metric {
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 20px 18px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-metric::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent, rgba(59,108,246,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .hero-metric:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .hero-metric strong {
+            display: block;
+            font-size: 44px;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #93b8ff, #6b93ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-metric .m-title {
+            color: #e2e8f0;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-metric .m-sub {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .hero-flow {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 24px;
+            padding-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .hero-step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .hero-step .n {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid rgba(59, 108, 246, 0.3);
+            background: rgba(59, 108, 246, 0.08);
+            color: var(--brand-light);
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .hero-step .s-title {
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-step .s-sub {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* ── Hero Section Styles ───────────────────── */
+        .hero {
+            background:
+                radial-gradient(800px 300px at -10% -20%, rgba(52, 120, 238, 0.18) 0%, rgba(52, 120, 238, 0) 70%),
+                radial-gradient(700px 280px at 120% -10%, rgba(67, 206, 147, 0.14) 0%, rgba(67, 206, 147, 0) 65%),
+                linear-gradient(180deg, #071326 0%, #091a30 56%, #0a1b33 100%);
+            color: #e9f2ff;
+            padding: 42px 0 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 42px rgba(8, 17, 35, 0.32);
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-right: calc(50% - 50vw);
+            border-left: 0;
+            border-right: 0;
+            border-top: 0;
+            border-bottom: 1px solid #10284f;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #6aa6ff;
+            border: 1px solid rgba(106, 166, 255, 0.35);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            color: #f7fbff;
+            max-width: 650px;
+            font-weight: 800;
+        }
+
+        .hero-title span {
+            color: #68a4ff;
+        }
+
+        .hero-sub {
+            margin: 16px 0 20px;
+            color: #b7cce9;
+            font-size: 20px;
+            line-height: 1.5;
+            max-width: 700px;
+            font-weight: 500;
+        }
+
+        .hero-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+            margin-bottom: 14px;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            color: #d2e2f8;
+            font-weight: 600;
+        }
+
+        .hero-feature i {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            display: inline-grid;
+            place-items: center;
+            background: rgba(67, 206, 147, 0.2);
+            color: #6ee6b2;
+            font-style: normal;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .hero-support {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .hero-support b {
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #8cabd4;
+            font-weight: 800;
+        }
+
+        .hero-chip {
+            border-radius: 999px;
+            border: 1px solid #244674;
+            color: #cce0ff;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(21, 45, 78, 0.45);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .hero-metric {
+            border: 1px solid #20487b;
+            border-radius: 16px;
+            padding: 18px 16px 16px;
+            background: rgba(7, 26, 49, 0.66);
+            transition: transform 200ms ease, border-color 200ms ease;
+        }
+
+        .hero-metric:hover {
+            transform: translateY(-2px);
+            border-color: #3a6fd8;
+        }
+
+        .hero-metric strong {
+            display: block;
+            color: #7ab0ff;
+            font-size: 48px;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .hero-metric .m-title {
+            color: #d2e2f8;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .hero-metric .m-sub {
+            color: #9fb6d4;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .hero-flow {
+            border-top: 1px solid rgba(92, 138, 200, 0.35);
+            margin-top: 22px;
+            padding-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .hero-step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .hero-step .n {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 2px solid #2b64ae;
+            color: #79aefc;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+            background: rgba(43, 100, 174, 0.15);
+        }
+
+        .hero-step .s-title {
+            color: #e5f1ff;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .hero-step .s-sub {
+            color: #9cb5d3;
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        @media (max-width: 920px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .hero-features {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .hero-flow {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .drivers-list {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar-title {
+                display: none;
+            }
+
+            .shell {
+                padding: 0 16px;
+            }
+        }
+
+        /* Advanced AI Toggle Switch */
+        .ai-toggle-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0 6px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #ecfdf5 100%);
+            border: 1px solid rgba(59, 108, 246, 0.12);
+            border-radius: 14px;
+            transition: all var(--transition);
+        }
+        .ai-toggle-strip:hover {
+            border-color: rgba(59, 108, 246, 0.25);
+        }
+        .ai-toggle-strip .toggle-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            flex: 1;
+        }
+        .ai-toggle-strip .toggle-sub {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #bfc9d9;
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .switch input:checked + .slider {
+            background: linear-gradient(135deg, var(--brand), var(--ok));
+        }
+        .switch input:checked + .slider::before {
+            transform: translateX(22px);
+        }
+        .gemini-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            background: rgba(124, 92, 252, 0.08);
+            border: 1px solid rgba(124, 92, 252, 0.2);
+            border-radius: 6px;
+            padding: 2px 7px;
+        }
+        .gemini-reasoning {
+            margin-top: 14px;
+            padding: 16px;
+            background: linear-gradient(135deg, #fafbff, #f0fdf4);
+            border: 1px solid rgba(59, 108, 246, 0.12);
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.65;
+            color: var(--text);
+        }
+        .gemini-reasoning .gr-title {
+            font-weight: 800;
+            color: var(--brand);
+            margin-bottom: 8px;
+            font-size: 14px;
+            letter-spacing: -0.01em;
+        }
+        .gemini-evidence {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .gemini-evidence-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 12.5px;
+            color: var(--text);
+        }
+        .gemini-evidence-item::before {
+            content: "🔍";
+            flex-shrink: 0;
+        }
+
+        /* ── Settings Button (topbar) ──────────────────────────────── */
+        .btn-settings {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.07);
+            color: #d4e3ff;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            white-space: nowrap;
+            margin-left: 12px;
+            flex-shrink: 0;
+        }
+        .btn-settings:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        /* ── Settings Modal ────────────────────────────────────────── */
+        .settings-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(5, 12, 28, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-overlay.open {
+            display: flex;
+        }
+        .settings-modal {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255,255,255,0.12);
+            width: 100%;
+            max-width: 480px;
+            margin: 20px;
+            overflow: hidden;
+            animation: modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .settings-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px 16px;
+            background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -0.01em;
+        }
+        .settings-close {
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background var(--transition);
+        }
+        .settings-close:hover { background: rgba(255,255,255,0.25); }
+        .settings-body {
+            padding: 20px 22px 4px;
+        }
+        .settings-field {
+            margin-bottom: 18px;
+        }
+        .settings-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+        .settings-field input[type="url"],
+        .settings-field input[type="password"],
+        .settings-field input[type="text"] {
+            width: 100%;
+            border: 1.5px solid #dde6f0;
+            border-radius: 10px;
+            padding: 11px 13px;
+            font: inherit;
+            font-size: 14px;
+            color: #1a2642;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+            background: #f8faff;
+        }
+        .settings-field input:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(59, 108, 246, 0.1);
+            background: #fff;
+        }
+        .settings-key-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .settings-key-row input {
+            flex: 1;
+        }
+        .settings-eye {
+            border: 1.5px solid #dde6f0;
+            background: #f8faff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+        .settings-eye:hover {
+            background: var(--brand-soft);
+            border-color: var(--brand);
+        }
+        .settings-hint {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+        .settings-hint code {
+            background: #eef3ff;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 11px;
+            color: var(--brand);
+        }
+        .settings-status {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .settings-status.ok  { background: var(--ok-soft);  color: #065f46; border: 1px solid rgba(16,185,129,0.25); }
+        .settings-status.err { background: var(--bad-soft);  color: #991b1b; border: 1px solid rgba(239,68,68,0.25); }
+        .settings-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 12px 22px 18px;
+            border-top: 1px solid #edf2f9;
+        }
+        .settings-btn-primary {
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand), var(--accent));
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 10px 22px;
+            cursor: pointer;
+            transition: all 200ms;
+            box-shadow: 0 4px 12px rgba(59, 108, 246, 0.2);
+        }
+        .settings-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(59, 108, 246, 0.3); }
+        .settings-btn-secondary {
+            border: 1.5px solid #dde6f0;
+            border-radius: 10px;
+            background: #fff;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 18px;
+            cursor: pointer;
+            transition: all 200ms;
+        }
+        .settings-btn-secondary:hover { border-color: #c0cde0; color: #334155; background: #f8faff; }
+
+        /* ── API key indicator dot in topbar ───────────────────────── */
+        .key-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .key-dot.set   { background: var(--ok); }
+        .key-dot.unset { background: var(--warn); }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-badge-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <span>DocuShield <span class="brand-accent">AI</span></span>
+            </div>
+            <div class="topbar-title">Enterprise Multi-Layer Document Forensics &amp; Tamper Intelligence</div>
+            <div class="status-pill">
+                <span class="status-pulse-dot"></span> Engine Online
+            </div>
+            <button class="btn-settings" id="settingsBtn" onclick="openSettings()" title="API Settings" aria-label="Open API settings">
+                ⚙ Settings
+            </button>
+        </div>
+    </header>
+
+    <!-- ── Settings Modal ──────────────────────────────────────────────────── -->
+    <div id="settings-overlay" class="settings-overlay" onclick="closeSettingsOnBackdrop(event)" aria-modal="true" role="dialog" aria-label="API Settings">
+        <div class="settings-modal">
+            <div class="settings-head">
+                <span>⚙&nbsp; API Settings</span>
+                <button class="settings-close" onclick="closeSettings()" aria-label="Close settings">&times;</button>
+            </div>
+            <div class="settings-body">
+                <div class="settings-field">
+                    <label for="setting-api-url">API Base URL</label>
+                    <input type="url" id="setting-api-url" placeholder="https://your-api-gateway-id.execute-api.ap-south-1.amazonaws.com/prod" autocomplete="off" spellcheck="false">
+                    <div class="settings-hint">The root URL of your deployed Lambda endpoint (no trailing slash).</div>
+                </div>
+                <div class="settings-field">
+                    <label for="setting-api-key">API Key</label>
+                    <div class="settings-key-row">
+                        <input type="password" id="setting-api-key" placeholder="Enter your x-api-key" autocomplete="new-password" spellcheck="false">
+                        <button class="settings-eye" id="keyToggleBtn" onclick="toggleKeyVisibility()" title="Show / hide key">👁</button>
+                    </div>
+                    <div class="settings-hint">Sent as the <code>x-api-key</code> header on every request.</div>
+                </div>
+                <div id="settings-status" class="settings-status" style="display:none;"></div>
+            </div>
+            <div class="settings-foot">
+                <button class="settings-btn-secondary" onclick="clearSettings()">Clear</button>
+                <button class="settings-btn-primary" onclick="saveSettings()">Save &amp; Close</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="shell">
+        <section class="hero" aria-label="DocuShield AI platform summary">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-tag">Enterprise Document Intelligence</div>
+                    <h1 class="hero-title">Document Fraud Detection,<br><span>Explained Simply.</span></h1>
+                    <p class="hero-sub">Upload any document and get an instant, plain-English verdict powered by multi-layer forensic detectors and explainable AI.</p>
+
+                    <div class="hero-features">
+                        <div class="hero-feature"><i>✓</i> ELA & Compression Analysis</div>
+                        <div class="hero-feature"><i>✓</i> AI-Generated Image Detection</div>
+                        <div class="hero-feature"><i>✓</i> Font & Layout Consistency</div>
+                        <div class="hero-feature"><i>✓</i> EXIF Metadata Forensics</div>
+                        <div class="hero-feature"><i>✓</i> Face Authenticity Check</div>
+                        <div class="hero-feature"><i>✓</i> SHAP Explainable Results</div>
+                        <div class="hero-feature"><i>✓</i> QR Code Verification</div>
+                        <div class="hero-feature"><i>✓</i> Confidence-Aware Routing</div>
+                    </div>
+
+                    <div class="hero-support">
+                        <b>Supported Documents</b>
+                        <div class="hero-chips">
+                            <span class="hero-chip"><span class="chip-icon">🪪</span> Aadhaar</span>
+                            <span class="hero-chip"><span class="chip-icon">💳</span> PAN Card</span>
+                            <span class="hero-chip"><span class="chip-icon">🏦</span> Bank Statement</span>
+                            <span class="hero-chip"><span class="chip-icon">🏥</span> Medical Report</span>
+                            <span class="hero-chip"><span class="chip-icon">🧾</span> Invoice</span>
+                            <span class="hero-chip"><span class="chip-icon">⚖️</span> Legal / FIR</span>
+                            <span class="hero-chip"><span class="chip-icon">📜</span> Certificate</span>
+                            <span class="hero-chip"><span class="chip-icon">🛂</span> Passport</span>
+                            <span class="hero-chip"><span class="chip-icon">🪪</span> Driving License</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-metrics">
+                    <article class="hero-metric">
+                        <strong>94%</strong>
+                        <div class="m-title">Detection Accuracy</div>
+                        <div class="m-sub">Cross-validated performance (marketing KPI)</div>
+                    </article>
+                    <article class="hero-metric">
+                        <strong>&lt;5s</strong>
+                        <div class="m-title">Average Analysis Time</div>
+                        <div class="m-sub">End-to-end forensic pipeline</div>
+                    </article>
+                    <article class="hero-metric">
+                        <strong>47+</strong>
+                        <div class="m-title">Features Per Document</div>
+                        <div class="m-sub">Visual, spectral, OCR, metadata, CNN</div>
+                    </article>
+                    <article class="hero-metric">
+                        <strong>2-in-1</strong>
+                        <div class="m-title">Forgery + AI-ID Detection</div>
+                        <div class="m-sub">Single interface, dual engines</div>
+                    </article>
+                </div>
+            </div>
+
+            <div class="hero-flow">
+                <div class="hero-step">
+                    <div class="n">1</div>
+                    <div><div class="s-title">Upload Document</div><div class="s-sub">PDF or image in any supported format</div></div>
+                </div>
+                <div class="hero-step">
+                    <div class="n">2</div>
+                    <div><div class="s-title">Detectors Run In Parallel</div><div class="s-sub">Forensics, OCR, metadata, diffusion, CNN</div></div>
+                </div>
+                <div class="hero-step">
+                    <div class="n">3</div>
+                    <div><div class="s-title">Model Scores Risk</div><div class="s-sub">XGBoost combines signals into confidence</div></div>
+                </div>
+                <div class="hero-step">
+                    <div class="n">4</div>
+                    <div><div class="s-title">Plain-English Verdict</div><div class="s-sub">Clear result with evidence and explanation</div></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="mode-switch" role="tablist" aria-label="Detection mode selector">
+            <button class="mode-pill active" id="tab-forgery" type="button" onclick="switchMode('forgery')">Forgery Detection</button>
+            <button class="mode-pill" id="tab-ai" type="button" onclick="switchMode('ai')">AI ID Detection</button>
+        </div>
+
+        <section class="grid">
+            <article class="card stagger">
+                <div class="card-head head-upload">Upload Document</div>
+                <div class="card-body">
+                    <div class="field">
+                        <label for="file-input">Select Document(s)</label>
+                        <div class="file-row">
+                            <input id="file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" multiple hidden>
+                            <button class="btn-ghost" type="button" style="color:#2c4878;border-color:#baccf0;background:#edf3ff" onclick="triggerFileSelect()">Choose Files</button>
+                            <div class="file-name" id="file-name">No file selected</div>
+                        </div>
+                        <div class="tiny-help">Supported: PDF, JPG, PNG, TIFF, BMP, WebP (max 10MB each, up to 10 files)</div>
+                    </div>
+
+                    <div class="field" id="doc-type-field">
+                        <label for="document-type">Document Type</label>
+                        <select id="document-type">
+                            <option value="auto">Auto-Detect</option>
+                            <option value="aadhaar">Aadhaar</option>
+                            <option value="pan">PAN</option>
+                            <option value="bank_statement">Bank Statement</option>
+                            <option value="medical">Medical</option>
+                            <option value="invoice">Invoice</option>
+                            <option value="legal">Legal / FIR</option>
+                            <option value="certificate">Certificate</option>
+                            <option value="passport">Passport</option>
+                            <option value="driving_license">Driving License</option>
+                        </select>
+                    </div>
+
+                    <div class="ai-toggle-strip" id="gemini-toggle-strip">
+                        <div>
+                            <div class="toggle-label">Advanced AI Analysis</div>
+                            <div class="toggle-sub">Use advanced AI vision for deeper forensic analysis</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="gemini-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="checks" id="forgery-options">
+                        <label class="check"><input id="include-heatmap" type="checkbox" checked> Generate Heatmap</label>
+                        <label class="check"><input id="include-bounds" type="checkbox" checked> Show Bounding Boxes</label>
+                    </div>
+
+                    <button class="analyze-btn" id="analyze-btn" type="button" onclick="submitAnalysis()">Analyze Document</button>
+                    <div class="loading" id="loading-state"><span class="spinner"></span><span id="loading-text">Running forensic pipeline...</span></div>
+
+                    <div class="preview" id="preview-box">
+                        <div class="preview-empty" id="preview-empty">Document preview appears here</div>
+                        <div id="preview-content" style="display:none; width:100%; padding:12px;"></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card stagger">
+                <div class="card-head head-results">Analysis Results</div>
+                <div class="card-body">
+                    <div id="result-content">
+                        <div style="text-align:center; color:#94a3b8; font-weight:600; padding:48px 20px;">
+                            <div style="font-size:40px; margin-bottom:12px; opacity:0.4;">📄</div>
+                            Upload a document and click Analyze to get started.
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        // ── API Settings (localStorage) ──────────────────────────────────────
+        const STORAGE_API_URL = "docushield_api_url";
+        const STORAGE_API_KEY = "docushield_api_key";
+
+        function getApiUrl() {
+            return (localStorage.getItem(STORAGE_API_URL) || "http://localhost:9100").replace(/\/+$/, "");
+        }
+        function getApiKey() {
+            return localStorage.getItem(STORAGE_API_KEY) || "";
+        }
+
+        function buildHeaders(extra) {
+            const key = getApiKey();
+            const h = { ...(extra || {}) };
+            if (key) h["x-api-key"] = key;
+            return h;
+        }
+
+        function buildUrl(path) {
+            const base = getApiUrl();
+            return base ? base + path : path;
+        }
+
+        // Settings modal open/close
+        function openSettings() {
+            document.getElementById("setting-api-url").value = getApiUrl();
+            document.getElementById("setting-api-key").value = getApiKey();
+            hideSettingsStatus();
+            document.getElementById("settings-overlay").classList.add("open");
+        }
+        function closeSettings() {
+            document.getElementById("settings-overlay").classList.remove("open");
+        }
+        function closeSettingsOnBackdrop(e) {
+            if (e.target === document.getElementById("settings-overlay")) closeSettings();
+        }
+
+        function saveSettings() {
+            const url = document.getElementById("setting-api-url").value.trim().replace(/\/+$/, "");
+            const key = document.getElementById("setting-api-key").value.trim();
+            if (url) localStorage.setItem(STORAGE_API_URL, url);
+            else localStorage.removeItem(STORAGE_API_URL);
+            if (key) localStorage.setItem(STORAGE_API_KEY, key);
+            else localStorage.removeItem(STORAGE_API_KEY);
+            showSettingsStatus("✓ Settings saved.", "ok");
+            updateKeyIndicator();
+            setTimeout(closeSettings, 900);
+        }
+
+        function clearSettings() {
+            localStorage.removeItem(STORAGE_API_URL);
+            localStorage.removeItem(STORAGE_API_KEY);
+            document.getElementById("setting-api-url").value = "";
+            document.getElementById("setting-api-key").value = "";
+            showSettingsStatus("Settings cleared.", "ok");
+            updateKeyIndicator();
+        }
+
+        function toggleKeyVisibility() {
+            const input = document.getElementById("setting-api-key");
+            const btn = document.getElementById("keyToggleBtn");
+            if (input.type === "password") {
+                input.type = "text";
+                btn.textContent = "🙈";
+            } else {
+                input.type = "password";
+                btn.textContent = "👁";
+            }
+        }
+
+        function showSettingsStatus(msg, type) {
+            const el = document.getElementById("settings-status");
+            el.textContent = msg;
+            el.className = "settings-status " + type;
+            el.style.display = "block";
+        }
+        function hideSettingsStatus() {
+            const el = document.getElementById("settings-status");
+            if (el) el.style.display = "none";
+        }
+
+        function updateKeyIndicator() {
+            const btn = document.getElementById("settingsBtn");
+            if (!btn) return;
+            const key = getApiKey();
+            const dot = btn.querySelector(".key-dot");
+            if (dot) dot.className = "key-dot " + (key ? "set" : "unset");
+        }
+
+        // Close modal on Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeSettings();
+        });
+
+        // Initialise indicator on load
+        window.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("settingsBtn");
+            if (btn) {
+                const dot = document.createElement("span");
+                dot.className = "key-dot " + (getApiKey() ? "set" : "unset");
+                btn.prepend(dot);
+            }
+        });
+        // ─────────────────────────────────────────────────────────────────────
+
+        let currentMode = "forgery";
+        let selectedFile = null;
+        let selectedFiles = [];
+
+        const fileInput = document.getElementById("file-input");
+        const fileName = document.getElementById("file-name");
+        const previewEmpty = document.getElementById("preview-empty");
+        const analyzeBtn = document.getElementById("analyze-btn");
+        const loadingState = document.getElementById("loading-state");
+        const loadingText = document.getElementById("loading-text");
+        const resultContent = document.getElementById("result-content");
+        const docTypeField = document.getElementById("doc-type-field");
+        const forgeryOptions = document.getElementById("forgery-options");
+        const geminiToggle = document.getElementById("gemini-toggle");
+        const geminiToggleStrip = document.getElementById("gemini-toggle-strip");
+
+        fileInput.addEventListener("change", (event) => {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+            selectedFiles = Array.from(files);
+            selectedFile = selectedFiles[0];
+            if (selectedFiles.length === 1) {
+                fileName.textContent = selectedFile.name;
+            } else {
+                fileName.textContent = `${selectedFiles.length} files selected`;
+            }
+            renderPreview(selectedFile);
+        });
+
+        function triggerFileSelect() {
+            fileInput.click();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById("tab-forgery").classList.toggle("active", mode === "forgery");
+            document.getElementById("tab-ai").classList.toggle("active", mode === "ai");
+
+            const forgeryMode = mode === "forgery";
+            docTypeField.style.display = forgeryMode ? "block" : "none";
+            forgeryOptions.style.display = forgeryMode ? "grid" : "none";
+            geminiToggleStrip.style.display = forgeryMode ? "flex" : "none";
+            loadingText.textContent = forgeryMode ? "Running forensic pipeline..." : "Scanning for AI generation traces...";
+            analyzeBtn.textContent = forgeryMode ? "Analyze Document" : "Analyze AI Generation";
+            clearResults();
+        }
+
+        // Update button text when Advanced AI toggle changes
+        geminiToggle.addEventListener("change", () => {
+            if (currentMode === "forgery") {
+                analyzeBtn.textContent = geminiToggle.checked ? "Analyze with Advanced AI" : "Analyze Document";
+            }
+        });
+
+        const previewContent = document.getElementById("preview-content");
+
+        function renderPreview(file) {
+            previewContent.innerHTML = "";
+            previewContent.style.display = "none";
+            previewEmpty.style.display = "none";
+
+            // Multi-file: show thumbnail grid
+            if (selectedFiles.length > 1) {
+                let html = '<div class="preview-multi">';
+                let loaded = 0;
+                selectedFiles.forEach((f, idx) => {
+                    if (f.type.startsWith("image/")) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const existing = previewContent.querySelector(`[data-idx="${idx}"]`);
+                            if (existing) existing.src = e.target.result;
+                        };
+                        html += `<div style="text-align:center"><img data-idx="${idx}" alt="${f.name}" src=""><div class="preview-pdf-label">${f.name}</div></div>`;
+                        reader.readAsDataURL(f);
+                    } else {
+                        html += `<div style="text-align:center"><div style="width:80px;height:80px;display:grid;place-items:center;background:rgba(255,255,255,0.05);border-radius:8px;border:1px solid rgba(255,255,255,0.1);font-size:28px;">📄</div><div class="preview-pdf-label">${f.name}</div></div>`;
+                    }
+                });
+                html += '</div>';
+                previewContent.innerHTML = html;
+                previewContent.style.display = "block";
+                return;
+            }
+
+            // Single image
+            if (file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewContent.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-width:100%;max-height:320px;object-fit:contain;display:block;margin:0 auto;border-radius:8px;">`;
+                    previewContent.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+
+            // Single PDF — show icon + filename
+            previewContent.innerHTML = `<div style="text-align:center;padding:24px 0;">
+                <div style="font-size:48px;margin-bottom:8px;">📄</div>
+                <div style="color:#e2e8f0;font-weight:700;font-size:14px;">${file.name}</div>
+                <div style="color:#64748b;font-size:12px;margin-top:4px;">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+            </div>`;
+            previewContent.style.display = "block";
+        }
+
+        function setLoading(loading) {
+            analyzeBtn.disabled = loading;
+            loadingState.style.display = loading ? "flex" : "none";
+        }
+
+        function clampPercent(value) {
+            if (!Number.isFinite(value)) return 0;
+            if (value <= 1) return Math.max(0, Math.min(100, value * 100));
+            return Math.max(0, Math.min(100, value));
+        }
+
+        function scoreColor(score) {
+            if (score >= 70) return "var(--bad)";
+            if (score >= 40) return "var(--warn)";
+            return "var(--ok)";
+        }
+
+        function formatLabel(raw) {
+            return String(raw || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+        }
+
+        function formatRawFeatureValue(value) {
+            const n = Number(value);
+            if (!Number.isFinite(n)) return "n/a";
+            if (Math.abs(n) >= 1000) return n.toFixed(0);
+            if (Math.abs(n) >= 100) return n.toFixed(1);
+            if (Math.abs(n) >= 1) return n.toFixed(3);
+            return n.toExponential(2);
+        }
+
+        // ── Friendly display name / description maps ──────────
+        const FEATURE_LABELS = {
+            fft_total_energy: "Frequency Pattern Energy",
+            fft_hf_energy: "High-Frequency Noise Level",
+            fft_spectral_slope: "Spectral Signature",
+            ela_mean: "Image Compression Anomaly",
+            ela_std: "Compression Variation",
+            ela_max: "Peak Compression Anomaly",
+            sat_mean: "Colour Saturation Level",
+            sat_std: "Colour Saturation Variation",
+            rb_corr: "Red-Blue Channel Balance",
+            rg_corr: "Red-Green Channel Balance",
+            gb_corr: "Green-Blue Channel Balance",
+            img_width: "Image Width",
+            img_height: "Image Height",
+            aspect_ratio: "Aspect Ratio",
+            sharpness: "Image Sharpness",
+            noise_mean: "Background Noise Level",
+            noise_std: "Noise Consistency",
+            noise_quadrant_cv: "Noise Distribution",
+            diffusion_score: "AI Diffusion Pattern Score",
+            layout_score: "Document Layout Score",
+            font_score: "Font Consistency Score",
+            face_score: "Face Authenticity Score",
+            ai_metadata_score: "AI Metadata Flag",
+            qr_score: "QR Code Validity Score",
+            cnn_score: "Neural Network Pattern Score",
+            cnn_mean: "Neural Network Feature Level",
+            cnn_std: "Neural Network Feature Variation",
+            cnn_max: "Neural Network Peak Activation",
+            grad_mean: "Edge Sharpness",
+            grad_std: "Edge Consistency",
+            edge_density: "Edge Density",
+            img_sharpness: "Image Sharpness",
+            gradient_mean: "Edge Sharpness",
+            gradient_std: "Edge Consistency",
+            noise_quadrant_cv: "Noise Distribution",
+            lab_a_std: "Green-Red Colour Spread",
+            lab_b_std: "Blue-Yellow Colour Spread",
+            rg_corr: "Red-Green Channel Balance",
+            gb_corr: "Green-Blue Channel Balance",
+            val_mean: "Image Brightness",
+            val_std: "Brightness Variation",
+            pixel_mean: "Average Pixel Intensity",
+            pixel_std: "Pixel Variation",
+            img_aspect_ratio: "Aspect Ratio",
+            fft_spectral_slope: "Spectral Signature",
+            ela_std: "Compression Variation",
+            ela_max: "Peak Compression Anomaly",
+        };
+
+        const FEATURE_DESCS = {
+            fft_total_energy: "The overall frequency energy of the image. AI-generated images have distinct energy patterns that differ from real camera scans.",
+            fft_hf_energy: "High-frequency noise present in the image. Genuine scans have natural camera sensor noise; AI-generated images often lack this.",
+            ela_mean: "Error Level Analysis detects regions that were digitally re-compressed — a key sign of editing or tampering.",
+            sat_mean: "AI tools often produce images with unnaturally high or perfectly flat colour saturation compared to real scanned documents.",
+            rb_corr: "The statistical relationship between red and blue colour channels. AI images often have unnaturally uniform channel balance.",
+            img_width: "AI generation tools output images at fixed sizes (512 / 768 / 1024 px). Suspicious exact-power-of-two dimensions are flagged.",
+            img_height: "AI generation tools output images at fixed sizes (512 / 768 / 1024 px). Suspicious exact-power-of-two dimensions are flagged.",
+            sharpness: "Genuine documents scanned with a camera show natural focus variation. AI-generated IDs are often unnaturally sharp throughout.",
+            noise_mean: "Real scanned documents contain camera sensor noise. AI images may be too clean or have artificial texture.",
+            diffusion_score: "Detects spectral patterns characteristic of diffusion model outputs (Stable Diffusion, DALL-E, Midjourney).",
+            layout_score: "Real ID cards have strict rectangular regions — card border, photo box, QR zone. AI IDs often have chaotic or missing structure.",
+            font_score: "Genuine government IDs use a single consistent font. AI IDs often mix font sizes or have inconsistent character spacing.",
+            face_score: "AI-generated faces are unnaturally smooth and too perfectly symmetric. Real passport photos have natural imperfections.",
+            ai_metadata_score: "Checks the image file's metadata for AI tool signatures (Midjourney, DALL-E, Stable Diffusion, ComfyUI).",
+            qr_score: "Attempts to decode the QR code. Forged or AI-generated QR codes are often unreadable.",
+            cnn_mean: "Average activation from a deep neural network scan capturing abstract patterns invisible to the human eye.",
+            img_sharpness: "Genuine documents show natural focus variation. AI-generated IDs are often unnaturally sharp or uniformly blurred.",
+            gradient_mean: "Average edge gradient across the image. Real scans have natural edge variation; AI images tend to have smooth, over-consistent edges.",
+            gradient_std: "Variation in edge sharpness across the image. Low variation can indicate artificial image generation.",
+            noise_quadrant_cv: "Measures how uniformly distributed the sensor noise is across image quadrants. Real cameras produce natural noise variation.",
+            lab_a_std: "Spread in the green-red colour axis. AI-generated images often have unnaturally uniform colour distributions.",
+            rg_corr: "Statistical correlation between red and green channels. AI images often have unnaturally high inter-channel correlation.",
+            gb_corr: "Statistical correlation between green and blue channels. Over-correlation is a sign of artificial generation.",
+            fft_spectral_slope: "Rate of frequency falloff from centre to edges of the spectrum. AI images have distinctly different spectral slopes.",
+            ela_std: "Variation in re-compression error levels. Inconsistent ELA indicates region-by-region editing or compositing.",
+            ela_max: "Highest single-pixel re-compression anomaly. Extreme peaks indicate a heavily edited or pasted region.",
+            img_aspect_ratio: "AI generation tools produce images at fixed aspect ratios (1:1, 4:3, 16:9). Non-standard ratios suggest real camera images.",
+        };
+
+        const DETECTOR_LABELS = {
+            visual_forensics: "Image Tampering Check",
+            structural_analysis: "Document Structure Check",
+            metadata_analysis: "File Metadata Check",
+            ocr_consistency: "Text Recognition Check",
+            diffusion_artifacts: "AI Pattern Detection",
+            cnn_detection: "Deep Learning Check",
+            qr_detector: "QR Code Verification",
+            font_anomaly: "Font Consistency Check",
+            face_anomaly: "Face Authenticity Check",
+            forgery_detection: "Forgery Model Score",
+            diffusion_score: "AI Diffusion Patterns",
+            layout_score: "Layout Structure",
+            font_score: "Font Analysis",
+            face_score: "Face Analysis",
+            ai_metadata_score: "AI Metadata",
+            qr_score: "QR Code",
+            cnn_score: "Neural Network",
+        };
+
+        const DETECTOR_DESCS = {
+            visual_forensics: "Detects edited regions using compression analysis (ELA), copy-move detection, and JPEG ghost analysis.",
+            structural_analysis: "Checks if the document layout and field proportions match those of legitimate documents.",
+            metadata_analysis: "Examines embedded file metadata for editing software signatures (e.g. Photoshop, PDFelement).",
+            ocr_consistency: "Reads all text and checks for garbled, missing, or inconsistent fields that genuine documents always contain.",
+            diffusion_artifacts: "Identifies frequency-domain patterns characteristic of AI image generators.",
+            cnn_detection: "Uses EfficientNet deep learning to detect visual patterns invisible to hand-crafted rules.",
+            qr_detector: "Attempts to read and decode the QR code. Forged documents often contain invalid or absent QR codes.",
+            font_anomaly: "Measures font metric consistency across the document. Cut-and-paste forgeries mix font sizes.",
+            face_anomaly: "Checks the face photo for artificial smoothness and perfect symmetry — signs of AI generation or compositing.",
+            forgery_detection: "Overall probability score from the trained XGBoost forensic model.",
+        };
+
+        function friendlyFeatureName(k) { return FEATURE_LABELS[k] || formatLabel(k); }
+        function friendlyFeatureDesc(k) { return FEATURE_DESCS[k] || null; }
+        function friendlyDetectorName(k) { return DETECTOR_LABELS[k] || formatLabel(k); }
+        function friendlyDetectorDesc(k) { return DETECTOR_DESCS[k] || FEATURE_DESCS[k] || null; }
+
+        function renderVerdictBanner(verdict, mode) {
+            let cls, icon, title, sub;
+            if (mode === "ai") {
+                if (verdict === "AI_GENERATED") {
+                    cls = "bad"; icon = "⚠️";
+                    title = "AI-Generated Document Detected";
+                    sub = "This ID card appears to have been created by an AI image generator, not from a genuine physical card.";
+                } else if (verdict === "AUTHENTIC") {
+                    cls = "ok"; icon = "✅";
+                    title = "Genuine Document";
+                    sub = "No significant AI-generation patterns were found. This document appears to be authentic.";
+                } else {
+                    cls = "warn"; icon = "🔍";
+                    title = "Inconclusive — Manual Review Needed";
+                    sub = "The analysis could not reach a high-confidence verdict. A human reviewer should verify this document.";
+                }
+            } else {
+                const v = (verdict || "").toUpperCase();
+                if (v === "FORGED" || v === "SUSPICIOUS") {
+                    cls = "bad"; icon = "❌";
+                    title = "Forgery Detected";
+                    sub = "This document shows signs of digital tampering. Do not accept it without further verification.";
+                } else if (v === "AUTHENTIC" || v === "GENUINE") {
+                    cls = "ok"; icon = "✅";
+                    title = "Document Appears Genuine";
+                    sub = "No significant forgery indicators were found. This document appears to be authentic.";
+                } else {
+                    cls = "bad"; icon = "❌";
+                    title = "Forgery Detected";
+                    sub = "This document shows signs of digital tampering. Do not accept it without further verification.";
+                }
+            }
+            return `<div class="verdict-banner ${cls}"><div class="verdict-icon">${icon}</div><div class="verdict-title">${title}</div><div class="verdict-sub">${sub}</div></div>`;
+        }
+
+        function renderRiskMeter(probability, label) {
+            const color = probability >= 70 ? "var(--bad)" : (probability >= 40 ? "var(--warn)" : "var(--ok)");
+            return `
+                <div class="risk-strip">
+                    <span style="white-space:nowrap;">${label}</span>
+                    <div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:${probability}%; background:${color};"></div></div>
+                    <span style="white-space:nowrap; font-size:15px; color:${color};">${probability.toFixed(1)}%</span>
+                </div>`;
+        }
+
+        function renderMetaChips(docType, ms, extra) {
+            const chips = [];
+            if (docType) chips.push(`📄 ${formatLabel(docType)}`);
+            if (Number.isFinite(ms)) chips.push(`⏱ ${(ms / 1000).toFixed(2)} s`);
+            if (extra) chips.push(extra);
+            return `<div class="meta-strip">${chips.map(c => `<span class="meta-chip">${c}</span>`).join("")}</div>`;
+        }
+
+        function renderShapFeatures(shap_top5, isAuthentic) {
+            if (!shap_top5 || !shap_top5.length) return "";
+            // Backend pre-sorts: authentic docs → most-negative SHAP first (all push toward authentic)
+            //                    AI docs       → most-positive SHAP first (all push toward AI)
+            // So every item in the list already points in the verdict direction.
+            const getAbs = f => Math.abs(f.shap != null ? f.shap : (f.importance || 0));
+            const getValAbs = f => {
+                const n = Number(f.value);
+                return Number.isFinite(n) ? Math.abs(n) : 0;
+            };
+            const maxAbs = Math.max(...shap_top5.map(getAbs), 0.0001);
+            const maxValAbs = Math.max(...shap_top5.map(getValAbs), 0.0001);
+            const combinedImpact = shap_top5.map((f) => {
+                const shapNorm = getAbs(f) / maxAbs;
+                const valNorm = getValAbs(f) / maxValAbs;
+                // Weighted mix: prioritize model contribution, but include document-specific feature magnitude.
+                return 0.75 * shapNorm + 0.25 * valNorm;
+            });
+            const totalCombined = Math.max(combinedImpact.reduce((s, v) => s + v, 0), 0.0001);
+            const sectionLabel = isAuthentic
+                ? "Why This Document Looks Authentic"
+                : "Key AI-Generation Indicators";
+            const items = shap_top5.map((f, i) => {
+                const label    = friendlyFeatureName(f.feature);
+                const desc     = friendlyFeatureDesc(f.feature) || "";
+                const absVal   = getAbs(f);
+                const barPct   = clampPercent((absVal / maxAbs) * 100);
+                const sharePct = clampPercent((combinedImpact[i] / totalCombined) * 100);
+                const barColor = isAuthentic
+                    ? "var(--ok)"
+                    : (barPct >= 70 ? "var(--bad)" : barPct >= 40 ? "var(--warn)" : "#4a7be3");
+                const badge = isAuthentic
+                    ? `<span style="color:var(--ok);">✓ ${sharePct.toFixed(1)}% integrity signal</span>`
+                    : `<span style="color:${barColor};">${sharePct.toFixed(1)}% AI signal</span>`;
+                return `
+                    <div class="shap-item">
+                        <div class="shap-row1">
+                            <span class="shap-name">${isAuthentic ? "✓" : (i+1)+"."} ${label}</span>
+                            ${badge}
+                        </div>
+                        <div class="shap-bar-wrap"><div class="shap-bar-fill" style="width:${barPct}%; background:${barColor};"></div></div>
+                        ${desc ? `<div class="shap-desc">${desc}</div>` : ""}
+                    </div>`;
+            }).join("");
+            return `<hr class="divider"><div class="section-label">${sectionLabel}</div><div class="shap-list">${items}</div>`;
+        }
+
+        function renderAIVerdictDrivers(shap_top5, isAuthentic) {
+            if (!shap_top5 || !shap_top5.length) return "";
+            const title = isAuthentic
+                ? "Top Features Driving Genuine Verdict"
+                : "Top Features Driving AI-Generated Verdict";
+
+            const maxImpact = Math.max(
+                0.0001,
+                ...shap_top5.map((f) => Math.abs(Number(f.shap || 0)))
+            );
+
+            const rows = shap_top5.map((f, i) => {
+                const label = friendlyFeatureName(f.feature);
+                const desc = friendlyFeatureDesc(f.feature) || "";
+                const rawVal = formatRawFeatureValue(f.value);
+                const contrib = Number(f.shap || 0);
+                const contribAbs = Math.abs(contrib);
+                const impactPct = clampPercent((contribAbs / maxImpact) * 100);
+                const impactColor = isAuthentic
+                    ? "linear-gradient(90deg, #2f8f57, #55bf7f)"
+                    : "linear-gradient(90deg, #d35b5b, #f08a8a)";
+                const plainExplain = isAuthentic
+                    ? "This signal looked more like a real scanned document."
+                    : "This signal looked more like an AI-generated document.";
+                return `
+                    <div class="sig-item">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="sig-dot" style="background:${isAuthentic ? 'var(--ok)' : 'var(--bad)'};"></div>
+                            <div class="sig-name">${i + 1}. ${label}</div>
+                            <div class="sig-val" style="margin-left:auto; color:${isAuthentic ? 'var(--ok)' : 'var(--bad)'};">${impactPct.toFixed(0)}% impact</div>
+                        </div>
+                        <div class="sig-desc" style="padding-left:20px; margin-top:3px;">Raw value observed: <strong>${rawVal}</strong></div>
+                        <div class="driver-impact-wrap" style="padding-left:20px; padding-right:6px;">
+                            <div class="driver-impact-bar"><div class="driver-impact-fill" style="width:${impactPct}%; background:${impactColor};"></div></div>
+                            <div class="driver-impact-note">${plainExplain}</div>
+                        </div>
+                        ${desc ? `<div class="sig-desc" style="padding-left:20px;">${desc}</div>` : ""}
+                    </div>`;
+            }).join("");
+
+            return `<hr class="divider"><div class="section-label">${title}</div><div class="detector-list">${rows}</div>`;
+        }
+
+        function renderTopForgeryIndicators(analysis, verdict) {
+            const entries = Object.entries(analysis || {}).filter(([, v]) => typeof v === "object" && v !== null && v.score !== undefined);
+            if (!entries.length) return "";
+            const allScored = entries.map(([name, v]) => ({ name, score: clampPercent(Number(v.score || 0)), flags: v.flags || [] }));
+            const isAuthentic = (verdict || "").toUpperCase() === "AUTHENTIC" || (verdict || "").toUpperCase() === "GENUINE";
+            if (isAuthentic) {
+                // Show the 3 cleanest (lowest-risk) detectors as passing signals
+                const sorted = [...allScored].sort((a, b) => a.score - b.score).slice(0, 3);
+                const items = sorted.map((d) => {
+                    const label = friendlyDetectorName(d.name);
+                    const sub   = friendlyDetectorDesc(d.name) || "";
+                    const integrity = (100 - d.score).toFixed(0);
+                    return `
+                        <div class="shap-item">
+                            <div class="shap-row1">
+                                <span class="shap-name">✓ ${label}</span>
+                                <span class="shap-pct" style="color:var(--ok);">${integrity}% integrity</span>
+                            </div>
+                            <div class="shap-bar-wrap"><div class="shap-bar-fill" style="width:${integrity}%; background:var(--ok);"></div></div>
+                            ${sub ? `<div class="shap-desc">${sub}</div>` : ""}
+                        </div>`;
+                }).join("");
+                return `<hr class="divider"><div class="section-label">Authenticity Signals Passed</div><div class="shap-list">${items}</div>`;
+            }
+            // Suspicious / Forged — show top 3 highest-risk detectors
+            const sorted = [...allScored].sort((a, b) => b.score - a.score).slice(0, 3);
+            const items = sorted.map((d, i) => {
+                const label = friendlyDetectorName(d.name);
+                const sub   = d.flags.length ? d.flags[0] : (friendlyDetectorDesc(d.name) || "");
+                const color = d.score >= 70 ? "var(--bad)" : d.score >= 40 ? "var(--warn)" : "#4a7be3";
+                return `
+                    <div class="shap-item">
+                        <div class="shap-row1">
+                            <span class="shap-name">${i + 1}. ${label}</span>
+                            <span class="shap-pct" style="color:${color};">${d.score.toFixed(0)}% risk</span>
+                        </div>
+                        <div class="shap-bar-wrap"><div class="shap-bar-fill" style="width:${d.score.toFixed(0)}%; background:${color};"></div></div>
+                        ${sub ? `<div class="shap-desc">${sub}</div>` : ""}
+                    </div>`;
+            }).join("");
+            return `<hr class="divider"><div class="section-label">Top Indicators Found</div><div class="shap-list">${items}</div>`;
+        }
+
+        function renderDetectorAccordion(detectors, accordionId, sectionLabel = "Full Detector Breakdown") {
+            const entries = Object.entries(detectors || {});
+            if (!entries.length) return "";
+            const rows = entries.map(([name, value]) => {
+                const scoreRaw = typeof value === "object" && value !== null
+                    ? (value.score ?? value.fraud_score ?? value.value ?? 0)
+                    : Number(value);
+                const score = clampPercent(Number(scoreRaw));
+                const color = score >= 70 ? "var(--bad)" : score >= 40 ? "var(--warn)" : "var(--ok)";
+                const label = friendlyDetectorName(name);
+                const desc  = friendlyDetectorDesc(name) || "";
+                const evidenceObj = typeof value === "object" && value !== null ? (value.evidence ?? {}) : {};
+                const heatmapB64  = evidenceObj.ela_heatmap_base64 || evidenceObj.heatmap_base64;
+                const flags = typeof value === "object" && value !== null && Array.isArray(value.flags) ? value.flags : [];
+                const hasRawValue = typeof value === "object" && value !== null && value.raw_value !== undefined;
+                const valueText = hasRawValue
+                    ? formatRawFeatureValue(value.raw_value)
+                    : `${score.toFixed(0)}%`;
+                return `
+                    <div class="sig-item">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="sig-dot" style="background:${color};"></div>
+                            <div class="sig-name">${label}</div>
+                            <div class="sig-val" style="color:${color}; margin-left:auto;">${valueText}</div>
+                        </div>
+                        ${desc  ? `<div class="sig-desc" style="padding-left:20px;">${desc}</div>` : ""}
+                        ${flags.length ? `<ul style="margin:4px 0 0; padding-left:36px; font-size:12px; color:#5a6f8a; line-height:1.6;">${flags.map(f => `<li>${f}</li>`).join("")}</ul>` : ""}
+                        ${heatmapB64 ? `<div style="padding-left:20px; margin-top:6px;"><div style="font-size:11px;color:#7686a2;font-weight:700;margin-bottom:4px;">FORENSIC HEATMAP</div><img src="data:image/png;base64,${heatmapB64}" alt="Forensic heatmap" style="max-width:100%;border-radius:8px;border:1px solid var(--stroke);"></div>` : ""}
+                    </div>`;
+            }).join("");
+            return `
+                <hr class="divider">
+                <div class="accordion-toggle" onclick="toggleAccordion('${accordionId}')">
+                    <span class="accordion-label">${sectionLabel}</span>
+                    <span class="accordion-arrow" id="arrow-${accordionId}">▾</span>
+                </div>
+                <div class="accordion-body" id="${accordionId}" style="display:none;">${rows}</div>`;
+        }
+
+        function toggleAccordion(id) {
+            const body  = document.getElementById(id);
+            const arrow = document.getElementById("arrow-" + id);
+            if (!body) return;
+            const isOpen = body.style.display !== "none";
+            body.style.display = isOpen ? "none" : "block";
+            if (arrow) arrow.classList.toggle("open", !isOpen);
+        }
+
+        function renderResultCard(data) {
+            if (currentMode === "ai") {
+                // ai_probability comes back as 0-1 from predict_proba — scale to 0-100
+                const aiProbability = clampPercent(Number(data.ai_probability ?? data.probability ?? 0) * 100);
+                // Model certainty = how far from the 50/50 boundary (works for both verdicts)
+                const modelCertainty = Math.max(aiProbability, 100 - aiProbability);
+                const processingMs  = data.analysis && data.analysis.timings_ms ? data.analysis.timings_ms.total : data.processing_time_ms;
+                const confSrc = data.analysis ? data.analysis.confidence_source : "";
+                const isAuthentic = data.verdict === "AUTHENTIC";
+                const extractedFeatureCount = data.signals ? Object.keys(data.signals).length : 0;
+                // Build detector signals from actual extracted features — top 15 by score, non-CNN
+                const detectorSignals = {};
+                if (data.signals) {
+                    const signalEntries = Object.entries(data.signals)
+                        .filter(([k]) => !k.startsWith("cnn_feat_"))
+                        .map(([k, v]) => ({ key: k, raw: Number(v) }))
+                        .filter((item) => Number.isFinite(item.raw));
+
+                    const maxAbs = Math.max(
+                        1e-9,
+                        ...signalEntries.map((item) => Math.abs(item.raw))
+                    );
+
+                    signalEntries
+                        .sort((a, b) => Math.abs(b.raw) - Math.abs(a.raw))
+                        .slice(0, 15)
+                        .forEach((item) => {
+                            detectorSignals[item.key] = {
+                                score: clampPercent((Math.abs(item.raw) / maxAbs) * 100),
+                                raw_value: item.raw,
+                            };
+                        });
+                }
+                const fftB64 = data.heatmaps && data.heatmaps.fft ? data.heatmaps.fft : "";
+                const elaB64 = data.heatmaps && data.heatmaps.ela ? data.heatmaps.ela : "";
+                const heatmapSection = (fftB64 || elaB64) ? `
+                    <hr class="divider">
+                    <div class="section-label">Forensic Heatmaps</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:8px;">
+                        ${fftB64 ? `<div style="flex:1; min-width:200px;">
+                            <div style="font-size:11px;color:#7686a2;font-weight:700;margin-bottom:6px;">FFT FREQUENCY SPECTRUM</div>
+                            <img src="data:image/png;base64,${fftB64}" alt="FFT heatmap" style="width:100%;border-radius:8px;border:1px solid var(--stroke);">
+                            <div style="font-size:11px;color:#5a6f8a;margin-top:4px;">Red/yellow = high-frequency energy. AI images appear unnaturally smooth vs real scans.</div>
+                        </div>` : ""}
+                        ${elaB64 ? `<div style="flex:1; min-width:200px;">
+                            <div style="font-size:11px;color:#7686a2;font-weight:700;margin-bottom:6px;">ELA — ERROR LEVEL ANALYSIS</div>
+                            <img src="data:image/png;base64,${elaB64}" alt="ELA heatmap" style="width:100%;border-radius:8px;border:1px solid var(--stroke);">
+                            <div style="font-size:11px;color:#5a6f8a;margin-top:4px;">Bright regions = JPEG re-compression hotspots. Uniform = authentic; patchy = tampered.</div>
+                        </div>` : ""}
+                    </div>` : "";
+                const confChipColor = modelCertainty >= 70 ? "var(--ok)" : modelCertainty >= 40 ? "var(--warn)" : "var(--bad)";
+                const confChip = `<span class="meta-chip" style="color:${confChipColor};">🎯 ${modelCertainty.toFixed(0)}% certainty${confSrc ? " · " + confSrc : ""}</span>`;
+                resultContent.innerHTML = `
+                    ${renderVerdictBanner(data.verdict, "ai")}
+                    ${renderRiskMeter(aiProbability, "AI Generation Probability")}
+                    <div class="meta-strip"><span class="meta-chip">📄 ID Document</span>${Number.isFinite(processingMs) ? `<span class="meta-chip">⏱ ${(processingMs/1000).toFixed(2)} s</span>` : ""}<span class="meta-chip">🧮 ${extractedFeatureCount} features extracted</span>${confChip}</div>
+                    ${renderAIVerdictDrivers(data.shap_top5, isAuthentic)}
+                    ${renderDetectorAccordion(detectorSignals, "ai-accordion", "Extracted Feature Signals (Raw Values)")}
+                    ${heatmapSection}
+                    ${data.llm_used && data.llm_reasoning ? `<hr class="divider"><div class="section-label">LLM Analysis</div><div class="reasoning" style="display:block;">${data.llm_reasoning}</div>` : ""}
+                `;
+                return;
+            }
+            // Forgery mode
+            const probability = clampPercent(Number(data.fraud_probability ?? 0));
+            const forgeryConf = clampPercent(Number((data.confidence ?? 0) * 100));
+            const forgeryConfColor = forgeryConf >= 70 ? "var(--ok)" : forgeryConf >= 40 ? "var(--warn)" : "var(--bad)";
+            resultContent.innerHTML = `
+                ${renderVerdictBanner(data.verdict, "forgery")}
+                ${renderRiskMeter(probability, "Forgery Risk Score")}
+                <div class="meta-strip">
+                    <span class="meta-chip">📄 ${formatLabel(data.document_type || "Document")}</span>
+                    ${Number.isFinite(data.processing_time_ms) ? `<span class="meta-chip">⏱ ${(data.processing_time_ms/1000).toFixed(2)} s</span>` : ""}
+                    ${forgeryConf > 0 ? `<span class="meta-chip" style="color:${forgeryConfColor};">🎯 ${forgeryConf.toFixed(0)}% confidence</span>` : ""}
+                </div>
+                ${renderTopForgeryIndicators(data.analysis, data.verdict)}
+                ${renderDetectorAccordion(data.analysis || data.details || {}, "forgery-accordion")}
+            `;
+        }
+
+        function renderGeminiResult(data) {
+            const probability = clampPercent(Number(data.fraud_probability ?? 0));
+            const conf = clampPercent(Number((data.confidence ?? 0) * 100));
+            const confColor = conf >= 70 ? "var(--ok)" : conf >= 40 ? "var(--warn)" : "var(--bad)";
+
+            // Gemini reasoning section
+            const reasoning = data.gemini_reasoning || "";
+            let reasoningHtml = "";
+            if (reasoning) {
+                reasoningHtml = `<div class="gemini-reasoning"><div class="gr-title">🔬 Advanced AI Reasoning</div><div>${reasoning}</div></div>`;
+            }
+
+            // Key evidence
+            const evidence = data.gemini_key_evidence || [];
+            let evidenceHtml = "";
+            if (evidence.length) {
+                evidenceHtml = `<div class="gemini-evidence">${evidence.map(e => `<div class="gemini-evidence-item">${e}</div>`).join("")}</div>`;
+            }
+
+            resultContent.innerHTML = `
+                <div style="text-align:right;margin-bottom:6px;"><span class="gemini-badge">🔬 Advanced AI Analysis</span></div>
+                ${renderVerdictBanner(data.verdict, "forgery")}
+                ${renderRiskMeter(probability, "Forgery Risk Score")}
+                <div class="meta-strip">
+                    <span class="meta-chip">📄 ${formatLabel(data.document_type || "Document")}</span>
+                    ${Number.isFinite(data.processing_time_ms) ? `<span class="meta-chip">⏱ ${(data.processing_time_ms/1000).toFixed(2)} s</span>` : ""}
+                    ${conf > 0 ? `<span class="meta-chip" style="color:${confColor};">🎯 ${conf.toFixed(0)}% confidence</span>` : ""}
+                </div>
+                ${renderTopForgeryIndicators(data.analysis, data.verdict)}
+                ${evidenceHtml}
+                ${reasoningHtml}
+                ${renderDetectorAccordion(data.analysis || {}, "gemini-accordion", "Full Analysis Breakdown")}
+            `;
+        }
+
+        function clearResults() {
+            resultContent.innerHTML = "<div style='text-align:center; color:#7084a2; font-weight:700; padding:42px 0;'>Upload a file and click Analyze Document.</div>";
+        }
+
+        function renderBatchResult(data) {
+            const results = data.results || [];
+            let html = `<div style="margin-bottom:16px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                    <span style="font-size:18px;font-weight:700;color:#e2e8f0;">Batch Results</span>
+                    <span style="font-size:12px;color:#64748b;background:rgba(255,255,255,0.06);padding:3px 10px;border-radius:6px;">${results.length} files &middot; ${data.processing_time_ms}ms</span>
+                </div>`;
+
+            results.forEach((r, idx) => {
+                if (r.error) {
+                    html += `<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:14px 18px;margin-bottom:10px;">
+                        <div style="font-weight:700;color:#f87171;font-size:13px;">${r.filename || 'File ' + (idx+1)}</div>
+                        <div style="color:#fca5a5;font-size:12px;margin-top:4px;">Error: ${r.error}</div>
+                    </div>`;
+                    return;
+                }
+                const score = clampPercent(r.fraud_probability);
+                const color = scoreColor(score);
+                const verdict = r.verdict || "UNKNOWN";
+                const verdictColors = { AUTHENTIC: "#22c55e", SUSPICIOUS: "#f59e0b", FAKE: "#ef4444" };
+                const vc = verdictColors[verdict] || "#94a3b8";
+
+                html += `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:16px 20px;margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span style="font-weight:700;color:#e2e8f0;font-size:13px;">${r.filename || 'File ' + (idx+1)}</span>
+                        <span style="font-size:11px;color:#64748b;">${r.processing_time_ms}ms</span>
+                    </div>
+                    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="font-size:11px;color:#64748b;">Risk:</span>
+                            <span style="font-weight:800;font-size:18px;color:${color};">${score.toFixed(1)}%</span>
+                        </div>
+                        <div style="padding:4px 12px;border-radius:8px;font-weight:700;font-size:11px;letter-spacing:0.05em;background:${vc}20;color:${vc};border:1px solid ${vc}40;">${verdict}</div>
+                        <div style="font-size:11px;color:#64748b;">Type: ${formatLabel(r.document_type || 'auto')}</div>
+                        <div style="font-size:11px;color:#64748b;">Conf: ${(r.confidence * 100).toFixed(0)}%</div>
+                    </div>
+                </div>`;
+            });
+
+            html += `</div>`;
+            resultContent.innerHTML = html;
+        }
+
+        async function submitAnalysis() {
+            if (!selectedFile && selectedFiles.length === 0) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            setLoading(true);
+            const useGemini = currentMode === "forgery" && geminiToggle.checked;
+            const isMultiFile = selectedFiles.length > 1;
+
+            if (useGemini) {
+                loadingText.textContent = "🔬 Advanced AI is analyzing your document...";
+            } else if (isMultiFile) {
+                loadingText.textContent = `Analyzing ${selectedFiles.length} documents...`;
+            }
+
+            // Multi-file batch (forgery mode, no Gemini)
+            if (isMultiFile && currentMode === "forgery" && !useGemini) {
+                try {
+                    const formData = new FormData();
+                    selectedFiles.forEach(f => formData.append("files", f));
+                    formData.append("document_type", document.getElementById("document-type").value);
+                    formData.append("include_heatmap", String(document.getElementById("include-heatmap").checked));
+                    formData.append("include_bounding_boxes", String(document.getElementById("include-bounds").checked));
+
+                    const response = await fetch(buildUrl("/api/v1/analyze/batch"), {
+                        method: "POST",
+                        headers: buildHeaders(),
+                        body: formData
+                    });
+                    if (!response.ok) {
+                        const message = await response.text();
+                        throw new Error(message || "Batch request failed");
+                    }
+                    const data = await response.json();
+                    renderBatchResult(data);
+                } catch (error) {
+                    alert(`Batch analysis failed: ${error.message}`);
+                } finally {
+                    setLoading(false);
+                }
+                return;
+            }
+
+            // Single file path (original behavior)
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            let endpoint;
+            if (useGemini) {
+                endpoint = "/api/v1/analyze/gemini";
+                formData.append("document_type", document.getElementById("document-type").value);
+            } else if (currentMode === "forgery") {
+                endpoint = "/api/v1/analyze/upload";
+                formData.append("document_type", document.getElementById("document-type").value);
+                formData.append("include_heatmap", String(document.getElementById("include-heatmap").checked));
+                formData.append("include_bounding_boxes", String(document.getElementById("include-bounds").checked));
+            } else {
+                endpoint = "/api/v1/analyze-ai-id";
+            }
+
+            try {
+                const response = await fetch(buildUrl(endpoint), {
+                    method: "POST",
+                    headers: buildHeaders(),
+                    body: formData
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || "Request failed");
+                }
+                const data = await response.json();
+                if (useGemini) {
+                    renderGeminiResult(data);
+                } else {
+                    renderResultCard(data);
+                }
+            } catch (error) {
+                alert(`Analysis failed: ${error.message}`);
+            } finally {
+                setLoading(false);
+            }
+        }
+    </script>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">DocuShield AI &middot; Forensics Platform</div>
+            <div class="footer-note">Next-Gen Multi-Layer Document Forensics &amp; AI Forgery Detection &nbsp;&middot;&nbsp; Open-Source Edition &nbsp;&middot;&nbsp; &copy; 2026 DocuShield AI</div>
+        </div>
+    </footer>
+</body>
+</html>

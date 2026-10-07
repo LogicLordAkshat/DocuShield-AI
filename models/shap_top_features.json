@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "fft_total_energy",
+    "importance": 0.18863922357559204
+  },
+  {
+    "feature": "ela_mean",
+    "importance": 0.11099959164857864
+  },
+  {
+    "feature": "fft_hf_energy",
+    "importance": 0.09068775922060013
+  },
+  {
+    "feature": "img_width",
+    "importance": 0.05820489302277565
+  },
+  {
+    "feature": "sat_mean",
+    "importance": 0.05548597127199173
+  },
+  {
+    "feature": "rb_corr",
+    "importance": 0.05339669808745384
+  },
+  {
+    "feature": "img_height",
+    "importance": 0.046290457248687744
+  },
+  {
+    "feature": "rg_corr",
+    "importance": 0.038391850888729095
+  },
+  {
+    "feature": "noise_std",
+    "importance": 0.035413362085819244
+  },
+  {
+    "feature": "lab_a_std",
+    "importance": 0.034430645406246185
+  },
+  {
+    "feature": "noise_quadrant_cv",
+    "importance": 0.03290173411369324
+  },
+  {
+    "feature": "sat_std",
+    "importance": 0.031114475801587105
+  },
+  {
+    "feature": "img_aspect_ratio",
+    "importance": 0.028559941798448563
+  },
+  {
+    "feature": "gb_corr",
+    "importance": 0.02798447571694851
+  },
+  {
+    "feature": "rect_count",
+    "importance": 0.02181205525994301
+  }
+]

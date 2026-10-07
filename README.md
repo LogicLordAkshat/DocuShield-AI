@@ -35,6 +35,7 @@ It combines classical computer vision, deep learning models, metadata forensics,
 | 🐳 **Docker Support** | One-command containerized deployment |
 
 ---
+<img width="1447" height="827" alt="image" src="https://github.com/user-attachments/assets/16a18fdd-4062-4c27-9612-710eae0a46d2" />
 
 ## 🏗️ Architecture
 

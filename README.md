@@ -180,7 +180,7 @@ pip install -r requirements-lambda.txt -t ./package
 
 ## 📊 Resume Highlights
 
-> 🏆 **Project Rating: 8.5 / 10**
+
 
 This project demonstrates:
 - ✅ **Full-stack development** – FastAPI backend + modern HTML/CSS/JS frontend
